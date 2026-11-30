@@ -15,7 +15,10 @@ morning — coffee still loading, the weekend already a distant memory, and
 The message is assembled from small themed pieces (an opener, three Monday
 gripes, and a closer) picked by a tiny deterministic hash, so every run
 prints the same honest Monday line. No network, no input, no randomness
-between runs — just Monday, reproducible like the dread itself.
+between runs — just Monday, reproducible like the dread itself. The program
+also writes that same line to `entry.txt` in the output directory
+(`MAKEFUN_OUTPUT_DIR` when set, otherwise `/output`), creating the
+directory if needed, so the line can be compared between entries.
 
 Example output:
 
@@ -32,12 +35,20 @@ erasable syntax, so Node runs it directly with no build step).
 node main.ts
 ```
 
-It prints one line and exits with code 0 in well under a second.
+It prints one line and exits with code 0 in well under a second, and
+writes the same line to `entry.txt` in the output directory
+(`MAKEFUN_OUTPUT_DIR` when set, otherwise `/output`).
+
+```sh
+MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
+cat /tmp/out/entry.txt
+```
 
 ## Verify it
 
 A small in-repo check runs the program and asserts the output is exactly
-one non-empty line that finishes quickly:
+one non-empty line that finishes quickly, and that `entry.txt` in a
+temporary output directory holds exactly that same line:
 
 ```sh
 node verify.mjs
@@ -48,7 +59,8 @@ out, and non-zero with a reason when it does not.
 
 ## Layout
 
-- `main.ts` — the entrypoint; prints the Monday commit message.
+- `main.ts` — the entrypoint; prints the Monday commit message and
+  writes the same line to `entry.txt` in the output directory.
 - `verify.mjs` — the in-repo verification script.
 - `LICENSE` — MIT.
 
